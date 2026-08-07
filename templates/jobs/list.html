@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}
+Job Opportunities
+{% endblock title %}
+
+{% block content %}
+
+<div class="mb-10 flex flex-col md:flex-row justify-between md:items-center gap-6">
+  <div>
+    <h1 class="text-4xl font-extrabold text-gray-900 tracking-tight">Explore Opportunities</h1>
+    <p class="text-gray-500 mt-1">Find roles that match your ambitions</p>
+  </div>
+
+  {% if user.is_authenticated and user.user_type == 'RECRUITER' %}
+    <a href="{% url 'job_create' %}"
+       class="bg-indigo-600 text-white px-8 py-3 rounded-xl hover:bg-indigo-700 font-bold self-start shadow-sm hover:shadow-md transition-all duration-300">
+      Post New Job
+    </a>
+  {% endif %}
+</div>
+
+<div class="bg-white border border-gray-200 rounded-2xl p-6 mb-10 shadow-sm">
+  <div class="flex flex-col md:flex-row gap-4 items-stretch md:items-center">
+
+    <form method="get" class="flex flex-1 gap-3">
+      <div class="flex-1 relative">
+        <svg class="h-5 w-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+        <input type="text" name="q" value="{{ query }}"
+          placeholder="Search by title, skill, or keyword"
+          class="w-full rounded-xl border border-gray-200 pl-12 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-gray-50 hover:bg-white transition-colors duration-300">
+      </div>
+
+      {% if view_type == 'matched' %}
+        <input type="hidden" name="view" value="matched">
+      {% endif %}
+
+      <button type="submit"
+        class="bg-gray-900 text-white px-8 py-3 rounded-xl hover:bg-indigo-600 font-bold transition-all duration-300">
+        Search
+      </button>
+    </form>
+
+    {% if show_skill_match %}
+      <a href="?view=matched{% if query %}&q={{ query }}{% endif %}"
+         class="{% if view_type == 'matched' %}
+           bg-indigo-600 text-white
+         {% else %}
+           bg-indigo-50 text-indigo-700 hover:bg-indigo-100
+         {% endif %}
+         px-8 py-3 rounded-xl font-bold text-center transition-all duration-300 whitespace-nowrap">
+        Skill Matches
+      </a>
+    {% endif %}
+  </div>
+
+  <p class="text-sm text-gray-500 mt-4 font-medium">
+    {% if view_type == 'matched' %}
+      Showing roles aligned with your skills
+    {% else %}
+      Showing all available roles
+    {% endif %}
+  </p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  {% for job in jobs %}
+    <div class="bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden group">
+      <div class="p-6">
+        <div class="flex justify-between items-start mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition-colors duration-300">{{ job.title }}</h2>
+            <p class="text-sm text-gray-500 font-medium mt-1">
+              {{ job.recruiter.recruiterprofile.company_name|default:"Company" }}
+            </p>
+          </div>
+
+          {% if job.company_logo %}
+            <img src="{{ job.company_logo.url }}" class="h-12 w-12 rounded-xl object-cover shadow-sm flex-shrink-0 ml-3">
+          {% endif %}
+        </div>
+
+        <div class="flex flex-wrap gap-2 text-xs mb-4">
+          <span class="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full font-semibold">
+            {{ job.openings }} Openings
+          </span>
+          <span class="bg-gray-100 text-gray-600 px-3 py-1 rounded-full font-semibold">
+            {{ job.skills }}
+          </span>
+        </div>
+
+        <p class="text-gray-600 text-sm mb-5 leading-relaxed line-clamp-2">
+          {{ job.description|truncatechars:140 }}
+        </p>
+
+        <a href="{% url 'job_detail' job.id %}"
+           class="inline-flex items-center text-gray-900 font-bold hover:text-indigo-600 transition-colors duration-300 text-sm">
+          View Job Details
+          <svg class="h-4 w-4 ml-1 transform group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-span-full bg-gray-50 border border-gray-200 rounded-2xl p-12 text-center">
+      <div class="h-16 w-16 rounded-full bg-gray-200 mx-auto mb-4 flex items-center justify-center">
+        <svg class="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </div>
+      <p class="text-gray-600 font-medium text-lg">
+        No jobs found matching your criteria
+      </p>
+    </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

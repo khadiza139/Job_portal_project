@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}
+Home
+{% endblock title %}
+
+{% block content %}
+
+<div class="mb-12 text-center">
+  <span class="inline-block bg-indigo-50 text-indigo-700 text-xs font-bold px-4 py-1.5 rounded-full mb-4 tracking-wide uppercase">
+    {{ jobs|length }} open positions
+  </span>
+  <h1 class="text-5xl font-extrabold text-gray-900 mb-3 tracking-tight">Find Your Next Opportunity</h1>
+  <p class="text-gray-500 text-lg">Jobs curated to grow your career</p>
+</div>
+
+<div class="bg-white border border-gray-200 p-4 rounded-2xl shadow-sm mb-12">
+  <form method="get" class="flex gap-3">
+    <div class="flex-1 relative">
+      <svg class="h-5 w-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+      </svg>
+      <input type="text" name="q" placeholder="Search by role, skill, or keyword..." class="w-full border border-gray-200 pl-12 pr-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" value="{{ query }}">
+    </div>
+    <button type="submit" class="bg-indigo-600 text-white px-8 py-3 rounded-xl hover:bg-indigo-700 font-semibold shadow-sm hover:shadow-md transition-all duration-300">
+      Search
+    </button>
+  </form>
+</div>
+
+{% if show_skill_match and matched_jobs %}
+<div class="mb-16">
+  <div class="flex items-center gap-3 mb-6">
+    <div class="h-8 w-1 rounded-full bg-indigo-600"></div>
+    <h2 class="text-2xl font-bold text-gray-900">Recommended For You</h2>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    {% for job in matched_jobs %}
+    <div class="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-indigo-100 group">
+      <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+          <h3 class="text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition-colors duration-300">{{ job.title }}</h3>
+          {% if job.company_logo %}
+          <img src="{{ job.company_logo.url }}" class="h-12 w-12 rounded-xl object-cover shadow-sm flex-shrink-0 ml-3">
+          {% endif %}
+        </div>
+
+        <p class="text-sm text-gray-500 font-medium mb-4">
+          {% if job.recruiter.recruiterprofile %}
+            {{ job.recruiter.recruiterprofile.company_name }}
+          {% else %}
+            Company
+          {% endif %}
+        </p>
+
+        <div class="flex flex-wrap gap-2 text-xs mb-4">
+          <span class="bg-indigo-50 text-indigo-700 font-semibold px-3 py-1 rounded-full">{{ job.openings }} openings</span>
+          <span class="bg-gray-100 text-gray-600 font-semibold px-3 py-1 rounded-full">{{ job.skills }}</span>
+        </div>
+
+        <p class="text-gray-600 text-sm mb-5 line-clamp-2">{{ job.description|truncatechars:180 }}</p>
+
+        <a href="{% url 'job_detail' job.id %}" class="block text-center bg-gray-900 text-white py-3 rounded-xl hover:bg-indigo-600 font-semibold transition-all duration-300">
+          View & Apply
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div>
+  <div class="flex items-center gap-3 mb-6">
+    <div class="h-8 w-1 rounded-full bg-gray-300"></div>
+    <h2 class="text-2xl font-bold text-gray-900">All Open Positions</h2>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    {% for job in jobs %}
+    <div class="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-200 group">
+      <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+          <h3 class="text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition-colors duration-300">{{ job.title }}</h3>
+          {% if job.company_logo %}
+          <img src="{{ job.company_logo.url }}" class="h-12 w-12 rounded-xl object-cover shadow-sm flex-shrink-0 ml-3">
+          {% endif %}
+        </div>
+
+        <p class="text-sm text-gray-500 font-medium mb-4">
+          {% if job.recruiter.recruiterprofile %}
+            {{ job.recruiter.recruiterprofile.company_name }}
+          {% else %}
+            Company
+          {% endif %}
+        </p>
+
+        <div class="flex flex-wrap gap-2 text-xs mb-4">
+          <span class="bg-indigo-50 text-indigo-700 font-semibold px-3 py-1 rounded-full">{{ job.openings }} openings</span>
+          <span class="bg-gray-100 text-gray-600 font-semibold px-3 py-1 rounded-full">{{ job.skills }}</span>
+        </div>
+
+        <p class="text-gray-600 text-sm mb-5 line-clamp-2">{{ job.description|truncatechars:180 }}</p>
+
+        <a href="{% url 'job_detail' job.id %}" class="block text-center bg-gray-100 text-gray-800 py-3 rounded-xl hover:bg-gray-900 hover:text-white font-semibold transition-all duration-300">
+          View Details
+        </a>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full bg-gray-50 border border-gray-200 p-12 rounded-2xl text-center">
+      <div class="h-16 w-16 rounded-full bg-gray-200 mx-auto mb-4 flex items-center justify-center">
+        <svg class="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </div>
+      <p class="text-gray-600 text-lg">
+        {% if query %}
+          No results found for "{{ query }}"
+        {% else %}
+          No jobs available right now
+        {% endif %}
+      </p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if not user.is_authenticated %}
+<div class="mt-16 bg-gray-900 rounded-2xl p-12 text-center text-white relative overflow-hidden">
+  <div class="absolute inset-0 opacity-20" style="background: radial-gradient(circle at 30% 20%, #6366f1 0%, transparent 50%);"></div>
+  <div class="relative">
+    <h3 class="text-3xl font-bold mb-3">Start Your Career Journey</h3>
+    <p class="text-gray-300 mb-8">Create an account to apply and track job applications</p>
+    <a href="{% url 'register' %}" class="inline-block bg-indigo-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-indigo-500 shadow-lg transition-all duration-300">
+      Create Account
+    </a>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
